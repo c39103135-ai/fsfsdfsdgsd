@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="瑞騰評估">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e3329">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+
+<!-- Apple Splash Screens (iPad) -->
+<meta name="apple-touch-startup-image" href="icons/icon-512.png">
+
+<title>瑞騰 客戶評估表</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --dark:   #1e3329;
+  --forest: #2c4a3e;
+  --sage:   #4a7c59;
+  --mint:   #7aad8a;
+  --pale:   #d6e8db;
+  --cream:  #f2f7f4;
+  --paper:  #fafcfb;
+  --white:  #ffffff;
+  --ink:    #1a2820;
+  --muted:  #5a7468;
+  --border: #c2d8cc;
+  --red:    #7a2020;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  /* Prevent rubber-band scroll on iOS */
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── App Shell ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: var(--safe-top);
+}
+
+/* ── Header ── */
+.app-header {
+  background: var(--dark);
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  padding: 0 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  min-height: 58px;
+}
+.header-brand {
+  display: flex; align-items: center; gap: 10px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  padding-right: 16px; margin-right: 14px;
+}
+.logo { font-family: 'Noto Serif TC', serif; font-size: 26px; font-weight: 700; color: var(--mint); line-height: 1; }
+.logo-sub { font-size: 9px; color: var(--mint); opacity: 0.6; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 300; }
+.header-title { display: flex; flex-direction: column; justify-content: center; }
+.header-title h1 { font-family: 'Noto Serif TC', serif; font-size: 15px; font-weight: 600; color: white; letter-spacing: 0.04em; }
+.header-title p { font-size: 10px; color: var(--mint); opacity: 0.7; }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* Online/offline badge */
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  transition: background 0.3s;
+}
+.status-dot.offline { background: #e07070; }
+
+.btn-icon {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--mint);
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'Noto Sans TC', sans-serif;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 5px;
+}
+.btn-icon:hover { background: rgba(122,173,138,0.15); }
+
+/* Pending badge */
+.pending-badge {
+  display: none;
+  background: #e07070;
+  color: white;
+  border-radius: 10px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.pending-badge.show { display: inline-block; }
+
+/* ── Progress ── */
+.progress-bar {
+  background: var(--forest);
+  flex-shrink: 0;
+  padding: 10px 20px 12px;
+}
+.steps {
+  display: flex;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.sn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.sn:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: calc(50% + 15px);
+  right: calc(-50% + 15px);
+  height: 2px;
+  background: rgba(255,255,255,0.15);
+  transition: background 0.4s;
+}
+.sn.done:not(:last-child)::after { background: var(--mint); }
+.sdot {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+  color: rgba(255,255,255,0.35);
+  transition: all 0.3s;
+  position: relative; z-index: 1;
+  background: transparent;
+}
+.sn.done .sdot  { background: var(--mint); border-color: var(--mint); color: var(--dark); font-size: 13px; }
+.sn.active .sdot{ background: white; border-color: white; color: var(--forest); font-weight: 700; }
+.slabel { font-size: 9px; color: rgba(255,255,255,0.35); margin-top: 4px; white-space: nowrap; transition: color 0.3s; letter-spacing: 0.02em; }
+.sn.active .slabel { color: white; font-weight: 500; }
+.sn.done .slabel  { color: var(--mint); }
+
+/* ── Scrollable Content ── */
+.form-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 14px 20px;
+}
+
+/* ── Nav Footer ── */
+.nav-footer {
+  flex-shrink: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+  padding-bottom: calc(10px + var(--safe-bot));
+  display: flex;
+  gap: 9px;
+  box-shadow: 0 -3px 12px rgba(44,74,62,0.08);
+}
+.btn {
+  padding: 14px 18px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  -webkit-appearance: none;
+}
+.btn-prev { flex: 0 0 80px; background: var(--cream); color: var(--muted); border: 1.5px solid var(--border); }
+.btn-prev:active { background: var(--pale); }
+.btn-next { flex: 1; background: var(--forest); color: white; font-weight: 600; }
+.btn-next:active { background: var(--dark); }
+.btn-submit { flex: 1; background: var(--sage); color: white; font-weight: 700; }
+.btn-submit:active { background: var(--forest); }
+
+/* ── Form Sections ── */
+.form-section { display: none; }
+.form-section.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(44,74,62,0.06);
+}
+.card-head {
+  background: var(--forest);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-icon {
+  width: 26px; height: 26px;
+  background: rgba(122,173,138,0.22);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.card-head h2 { font-family: 'Noto Serif TC', serif; font-size: 14px; font-weight: 600; color: white; letter-spacing: 0.05em; }
+.card-body { padding: 16px; }
+
+/* ── Fields ── */
+.row  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 11px; }
+.row3 { grid-template-columns: 1fr 1fr 1fr; }
+.row1 { grid-template-columns: 1fr; }
+.row:last-child { margin-bottom: 0; }
+
+.fg { display: flex; flex-direction: column; gap: 4px; }
+.fg label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.req { color: var(--red); }
+
+.fg input[type="text"],
+.fg input[type="date"],
+.fg input[type="tel"],
+.fg select,
+.fg textarea {
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 16px;
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+  width: 100%;
+  -webkit-appearance: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus {
+  border-color: var(--sage);
+  box-shadow: 0 0 0 3px rgba(74,124,89,0.14);
+  background: white;
+}
+.fg textarea { resize: none; min-height: 80px; }
+
+/* ── Checkboxes ── */
+.cg  { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; }
+.cg3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.ci {
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--paper);
+  user-select: none;
+  transition: all 0.15s;
+}
+.ci:active { opacity: 0.8; }
+.ci.chk { border-color: var(--sage); background: rgba(74,124,89,0.1); }
+.ci input { display: none; }
+.cb {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: transparent;
+  transition: all 0.15s;
+}
+.ci.chk .cb { background: var(--sage); border-color: var(--sage); color: white; }
+.ci span { font-size: 13px; color: var(--ink); line-height: 1.3; }
+
+/* ── Radios ── */
+.rr { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+.ri {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--paper);
+  user-select: none;
+  transition: all 0.15s;
+}
+.ri:active { opacity: 0.8; }
+.ri.sel { border-color: var(--sage); background: rgba(74,124,89,0.1); }
+.ri input { display: none; }
+.rd {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.ri.sel .rd { border-color: var(--sage); background: var(--sage); }
+.ri.sel .rd::after { content: ''; width: 6px; height: 6px; background: white; border-radius: 50%; display: block; }
+.ri span { font-size: 13px; color: var(--ink); }
+
+/* ── Slider ── */
+.slider-wrap { padding: 4px 0; }
+.slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+input[type="range"] { width: 100%; -webkit-appearance: none; height: 6px; border-radius: 3px; outline: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--forest); border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.2); cursor: pointer; }
+.slider-val { text-align: center; font-size: 20px; font-weight: 700; color: var(--sage); margin-top: 4px; font-family: 'Noto Serif TC', serif; }
+
+/* ── Extra fields ── */
+.extra { display: none; margin-top: 9px; }
+.extra.open { display: block; }
+.divider { height: 1px; background: var(--pale); margin: 13px 0; }
+
+/* ── Signature ── */
+.sig-wrap { border: 2px dashed var(--border); border-radius: 10px; background: var(--paper); overflow: hidden; position: relative; margin-top: 6px; }
+.sig-wrap canvas { display: block; touch-action: none; }
+.sig-hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: var(--muted); font-size: 14px; pointer-events: none; text-align: center; line-height: 1.8; }
+.sig-clear { margin-top: 7px; padding: 8px 14px; background: transparent; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; cursor: pointer; color: var(--muted); font-family: 'Noto Sans TC', sans-serif; transition: all 0.2s; }
+.sig-clear:active { border-color: var(--red); color: var(--red); }
+
+/* ── Terms ── */
+.terms {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  max-height: 160px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.terms h4 { font-size: 12px; font-weight: 700; color: var(--forest); margin-bottom: 4px; }
+.terms p { margin-bottom: 8px; }
+
+/* ── Success Screen ── */
+#success {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+  min-height: 100%;
+}
+.success-ring {
+  width: 90px; height: 90px;
+  background: var(--sage);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; color: white;
+  margin-bottom: 24px;
+  animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#success h2 { font-family: 'Noto Serif TC', serif; font-size: 24px; font-weight: 700; color: var(--forest); margin-bottom: 10px; }
+#success p { color: var(--muted); font-size: 14px; line-height: 2; }
+.btn-again { margin-top: 30px; padding: 15px 36px; background: var(--forest); color: white; border: none; border-radius: 10px; font-size: 16px; font-family: 'Noto Sans TC', sans-serif; font-weight: 600; cursor: pointer; }
+.btn-again:active { background: var(--dark); }
+
+/* Offline notice */
+.offline-notice {
+  display: none;
+  background: #5a2020;
+  color: #ffd0d0;
+  font-size: 12px;
+  padding: 6px 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.offline-notice.show { display: block; }
+
+/* ── Records Modal ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; padding: 14px; overflow-y: auto; padding-top: calc(14px + var(--safe-top)); }
+.overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+.modal { background: white; border-radius: 14px; max-width: 680px; width: 100%; margin: auto; overflow: hidden; }
+.modal-head { background: var(--dark); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+.modal-head h3 { font-family: 'Noto Serif TC', serif; color: var(--mint); font-size: 15px; }
+.modal-close { color: rgba(255,255,255,0.5); background: none; border: none; font-size: 22px; cursor: pointer; padding: 2px 8px; border-radius: 4px; }
+.modal-body { padding: 16px; max-height: 75vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+.conf-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.conf-box h4 { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.conf-row { display: flex; gap: 8px; align-items: flex-end; }
+.conf-row .fg { flex: 1; }
+.btn-save { padding: 11px 16px; background: var(--sage); color: white; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: 'Noto Sans TC', sans-serif; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.btn-save:active { background: var(--forest); }
+.conf-msg { font-size: 12px; padding: 5px 0; }
+.conf-msg.ok { color: #2d6a4f; }
+.conf-msg.err { color: var(--red); }
+
+.rec-list { display: flex; flex-direction: column; gap: 7px; }
+.rec-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rec-name { font-weight: 600; font-size: 14px; }
+.rec-meta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.rec-pending { font-size: 10px; color: #e07070; font-weight: 600; }
+.btn-view { background: var(--cream); border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 12px; cursor: pointer; font-family: 'Noto Sans TC', sans-serif; white-space: nowrap; }
+.btn-view:active { background: var(--pale); }
+.no-data { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; }
+
+.btn-load { display: block; margin: 12px auto 0; padding: 11px 24px; background: var(--forest); color: white; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: 'Noto Sans TC', sans-serif; font-weight: 600; }
+
+details summary { font-size: 12px; color: var(--sage); cursor: pointer; font-weight: 600; margin-top: 10px; }
+details > div { margin-top: 8px; background: var(--paper); padding: 12px; border-radius: 6px; font-size: 12px; line-height: 1.9; color: var(--muted); }
+details code { display: block; background: #f0f0f0; padding: 8px; border-radius: 4px; white-space: pre-wrap; font-size: 11px; color: #333; margin-top: 6px; font-family: monospace; }
+
+@media (max-width: 480px) {
+  .row  { grid-template-columns: 1fr; }
+  .row3 { grid-template-columns: 1fr 1fr; }
+  .cg   { grid-template-columns: 1fr; }
+  .cg3  { grid-template-columns: 1fr 1fr; }
+  .header-title { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="header-brand">
+      <div>
+        <div class="logo">瑞騰</div>
+        <div class="logo-sub">RETURN</div>
+      </div>
+    </div>
+    <div class="header-title">
+      <h1>客戶評估表</h1>
+      <p>高雄運動按摩 · 美式整復</p>
+    </div>
+    <div class="header-actions">
+      <div class="status-dot" id="status-dot" title="網路狀態"></div>
+      <button class="btn-icon" onclick="openModal()">
+        📋 記錄
+        <span class="pending-badge" id="pending-badge">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Offline Notice -->
+  <div class="offline-notice" id="offline-notice">
+    ⚠️ 目前離線 — 資料將在恢復連線後自動同步
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <div class="steps">
+      <div class="sn active" id="sn0"><div class="sdot">1</div><div class="slabel">基本資料</div></div>
+      <div class="sn"        id="sn1"><div class="sdot">2</div><div class="slabel">健康狀況</div></div>
+      <div class="sn"        id="sn2"><div class="sdot">3</div><div class="slabel">生活型態</div></div>
+      <div class="sn"        id="sn3"><div class="sdot">4</div><div class="slabel">確認簽署</div></div>
+    </div>
+  </div>
+
+  <!-- Scrollable form area -->
+  <div class="form-scroll" id="form-scroll">
+
+    <!-- ══ STEP 1 ══ -->
+    <div class="form-section active" id="step-0">
+      <div class="card">
+        <div class="card-head"><div class="card-icon">👤</div><h2>基本資料</h2></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="fg"><label>日期 <span class="req">*</span></label><input type="date" id="f-date"></div>
+            <div class="fg"><label>姓名 <span class="req">*</span></label><input type="text" id="f-name" placeholder="請輸入姓名" autocomplete="off"></div>
+          </div>
+          <div class="row row3">
+            <div class="fg"><label>性別 <span class="req">*</span></label>
+              <select id="f-gender"><option value="">請選擇</option><option>男</option><option>女</option><option>其他</option></select>
+            </div>
+            <div class="fg"><label>生日</label><input type="date" id="f-birthday"></div>
+            <div class="fg"><label>電話 <span class="req">*</span></label><input type="tel" id="f-phone" placeholder="09xxxxxxxx"></div>
+          </div>
+          <div class="row">
+            <div class="fg"><label>緊急聯絡人／電話</label><input type="text" id="f-emergency" placeholder="姓名 / 電話"></div>
+            <div class="fg"><label>與緊急聯絡人關係</label><input type="text" id="f-relation" placeholder="例：配偶、父母"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-icon">📣</div><h2>知悉管道</h2></div>
+        <div class="card-body">
+          <div class="cg cg3">
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="channel" value="Facebook"><div class="cb">✓</div><span>Facebook</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="channel" value="Instagram"><div class="cb">✓</div><span>Instagram</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="channel" value="Google搜尋"><div class="cb">✓</div><span>Google搜尋</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="channel" value="Google地圖"><div class="cb">✓</div><span>Google地圖</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="channel" value="Dcard"><div class="cb">✓</div><span>Dcard</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="channel" value="路過"><div class="cb">✓</div><span>路過</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="channel" value="親友推薦"><div class="cb">✓</div><span>親友推薦</span></label>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div class="fg"><label>推薦人姓名</label><input type="text" id="f-referral"></div>
+            <div class="fg"><label>其他管道</label><input type="text" id="f-channel-other"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 2 ══ -->
+    <div class="form-section" id="step-1">
+      <div class="card">
+        <div class="card-head"><div class="card-icon">🏥</div><h2>病史與症狀</h2></div>
+        <div class="card-body">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">如有下列病史或症狀，請勾選（可複選）：</p>
+          <div class="cg">
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="氣喘"><div class="cb">✓</div><span>氣喘</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="各關節或脊椎問題"><div class="cb">✓</div><span>各關節或脊椎問題</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="心臟相關疾病"><div class="cb">✓</div><span>心臟相關疾病</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="糖尿病"><div class="cb">✓</div><span>糖尿病</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="高（低）血壓"><div class="cb">✓</div><span>高（低）血壓</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="疝氣、脫腸"><div class="cb">✓</div><span>疝氣、脫腸</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="腦中風"><div class="cb">✓</div><span>腦中風</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="癲癇"><div class="cb">✓</div><span>癲癇</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="氣胸"><div class="cb">✓</div><span>氣胸</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="慢性肺病"><div class="cb">✓</div><span>慢性肺病</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="懷孕"><div class="cb">✓</div><span>懷孕</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="長期服用藥物"><div class="cb">✓</div><span>長期服用藥物</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="內分泌異常"><div class="cb">✓</div><span>內分泌異常</span></label>
+            <label class="ci" onclick="tc(this)" id="ci-surgery"><input type="checkbox" name="medical" value="重大手術或內固定"><div class="cb">✓</div><span>重大手術或內固定</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="medical" value="無"><div class="cb">✓</div><span>無</span></label>
+          </div>
+          <div class="extra" id="surgery-extra">
+            <div class="fg" style="margin-top:4px;"><label>手術部位</label><input type="text" id="f-surgery" placeholder="請說明部位"></div>
+          </div>
+          <div class="row row1" style="margin-top:11px;">
+            <div class="fg"><label>其他病史 / 長期服藥</label><input type="text" id="f-meds" placeholder="請說明"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-icon">📝</div><h2>目前狀況與整復範圍</h2></div>
+        <div class="card-body">
+          <div class="fg" style="margin-bottom:12px;">
+            <label>請詳細說明目前狀況及預計整復範圍 <span class="req">*</span></label>
+            <textarea id="f-condition" rows="4" placeholder="例：長期肩頸痠痛，希望進行頸椎、肩膀及上背部整復…"></textarea>
+          </div>
+          <div class="row">
+            <div class="fg"><label>管理師評估結果</label><textarea id="f-eval-result" rows="3" placeholder="管理師填寫…"></textarea></div>
+            <div class="fg"><label>管理師建議</label><textarea id="f-eval-advice" rows="3" placeholder="管理師填寫…"></textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3 ══ -->
+    <div class="form-section" id="step-2">
+      <div class="card">
+        <div class="card-head"><div class="card-icon">💼</div><h2>職業類別</h2></div>
+        <div class="card-body">
+          <div class="cg">
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="金融／保險"><div class="cb">✓</div><span>金融／保險</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="政府／公營事業"><div class="cb">✓</div><span>政府／公營事業</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="學校／補習班"><div class="cb">✓</div><span>學校／補習班</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="醫療／專業事務所"><div class="cb">✓</div><span>醫療／專業事務所</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="資訊／科技"><div class="cb">✓</div><span>資訊／科技</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="製造／建築"><div class="cb">✓</div><span>製造／建築</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="服務／傳播"><div class="cb">✓</div><span>服務／傳播</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="貿易／銷售"><div class="cb">✓</div><span>貿易／銷售</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="軍／警／消防"><div class="cb">✓</div><span>軍／警／消防</span></label>
+            <label class="ci" onclick="tc(this)"><input type="checkbox" name="job" value="無業／自由業"><div class="cb">✓</div><span>無業／自由業</span></label>
+          </div>
+          <div class="fg" style="margin-top:10px;"><label>其他職業</label><input type="text" id="f-job-other" placeholder="請說明"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-icon">🏃</div><h2>生活型態</h2></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="fg">
+              <label>工作習慣</label>
+              <div class="rr">
+                <label class="ri" onclick="sr(this,'habit')"><input type="radio" name="habit" value="久站"><div class="rd"></div><span>久站</span></label>
+                <label class="ri" onclick="sr(this,'habit')"><input type="radio" name="habit" value="久坐"><div class="rd"></div><span>久坐</span></label>
+                <label class="ri" onclick="sr(this,'habit')"><input type="radio" name="habit" value="不一定"><div class="rd"></div><span>不一定</span></label>
+              </div>
+            </div>
+            <div class="fg">
+              <label>每日睡眠</label>
+              <div class="rr">
+                <label class="ri" onclick="sr(this,'sleep')"><input type="radio" name="sleep" value="5小時以下"><div class="rd"></div><span>5以下</span></label>
+                <label class="ri" onclick="sr(this,'sleep')"><input type="radio" name="sleep" value="6-8小時"><div class="rd"></div><span>6-8小時</span></label>
+                <label class="ri" onclick="sr(this,'sleep')"><input type="radio" name="sleep" value="9小時以上"><div class="rd"></div><span>9以上</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="fg" style="margin: 11px 0;">
+            <label>運動習慣</label>
+            <div class="rr">
+              <label class="ri" onclick="sr(this,'exercise');toggleEx(this)"><input type="radio" name="exercise" value="有"><div class="rd"></div><span>有</span></label>
+              <label class="ri" onclick="sr(this,'exercise');toggleEx(this)"><input type="radio" name="exercise" value="無"><div class="rd"></div><span>無</span></label>
+            </div>
+            <div class="extra" id="ex-extra">
+              <div class="row" style="margin-top:8px;">
+                <div class="fg"><label>運動類型</label><input type="text" id="f-ex-type" placeholder="例：慢跑、游泳"></div>
+                <div class="fg"><label>頻率（次/月）</label><input type="text" id="f-ex-freq" placeholder="例：8"></div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="fg">
+              <label>喝酒</label>
+              <div class="rr">
+                <label class="ri" onclick="sr(this,'alcohol')"><input type="radio" name="alcohol" value="經常"><div class="rd"></div><span>經常</span></label>
+                <label class="ri" onclick="sr(this,'alcohol')"><input type="radio" name="alcohol" value="偶爾"><div class="rd"></div><span>偶爾</span></label>
+                <label class="ri" onclick="sr(this,'alcohol')"><input type="radio" name="alcohol" value="從不"><div class="rd"></div><span>從不</span></label>
+              </div>
+            </div>
+            <div class="fg">
+              <label>抽菸</label>
+              <div class="rr">
+                <label class="ri" onclick="sr(this,'smoke')"><input type="radio" name="smoke" value="經常"><div class="rd"></div><span>經常</span></label>
+                <label class="ri" onclick="sr(this,'smoke')"><input type="radio" name="smoke" value="偶爾"><div class="rd"></div><span>偶爾</span></label>
+                <label class="ri" onclick="sr(this,'smoke')"><input type="radio" name="smoke" value="從不"><div class="rd"></div><span>從不</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="fg" style="margin-top:13px;">
+            <label>壓力指數（1＝輕微，10＝很重）</label>
+            <div class="slider-wrap">
+              <div class="slider-labels"><span>1 輕微</span><span>10 很重</span></div>
+              <input type="range" id="f-stress" min="1" max="10" value="5"
+                oninput="document.getElementById('stress-val').textContent=this.value;updateSlider(this)">
+              <div class="slider-val" id="stress-val">5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 4 ══ -->
+    <div class="form-section" id="step-3">
+      <div class="card">
+        <div class="card-head"><div class="card-icon">📜</div><h2>服務規範與同意簽署</h2></div>
+        <div class="card-body">
+          <div class="terms">
+            <h4>《瑞騰傳統整復推拿工作室服務規範》</h4>
+            <p>為了保障全體會員的權益及使用安全，確保場館內環境的最佳狀態，瑞騰傳統整復推拿工作室保留隨時變更本規範之權利。</p>
+            <h4>會員健康安全聲明</h4>
+            <p>本人同意且已自行評估自身健康狀況，並如實填寫評估表之內容，供瑞騰參酌。本人知悉並了解瑞騰非醫事機構不提供任何醫療性質上之判斷及意見，對於瑞騰所安排之課程如有顧慮者，應隨時提出或要求暫停，或於課程進行前諮詢專業醫師意見。本人知悉若未如實告知，如嗣後因此發生任何損害時，皆與瑞騰無涉，亦同意不向瑞騰提出任何請求及行政檢舉。</p>
+            <h4>個人資料使用聲明</h4>
+            <p>甲方依《個人資料保護法》蒐集、處理及利用乙方所提供之個人資料，目的為推廣瑞騰服務。資料保存期限為服務關係消滅後一定年限，屆期後予以銷毀。</p>
+          </div>
+          <label class="ci" onclick="tc(this)" id="agree-ci" style="margin-bottom:14px;">
+            <input type="checkbox" id="f-agree">
+            <div class="cb">✓</div>
+            <span>本人已閱讀並同意以上所有條款與服務規範 <span class="req">*</span></span>
+          </label>
+          <div class="fg">
+            <label>會員親筆簽名 <span class="req">*</span></label>
+            <div class="sig-wrap">
+              <canvas id="sig-canvas" height="180"></canvas>
+              <div class="sig-hint" id="sig-hint">請在此處簽名<br><span style="font-size:11px">用手指或 Apple Pencil 書寫</span></div>
+            </div>
+            <button class="sig-clear" onclick="clearSig()">✕ 清除簽名</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="success">
+      <div class="success-ring">✓</div>
+      <h2>評估表已送出！</h2>
+      <p>資料已儲存<br>員工可透過 Google Sheets 查閱所有記錄</p>
+      <button class="btn-again" onclick="resetAll()">填寫下一份</button>
+    </div>
+
+  </div><!-- end form-scroll -->
+
+  <!-- Nav Footer -->
+  <div class="nav-footer" id="nav-footer">
+    <button class="btn btn-prev" id="btn-prev" onclick="prev()" style="display:none">← 上一步</button>
+    <button class="btn btn-next" id="btn-next" onclick="next()">下一步 →</button>
+    <button class="btn btn-submit" id="btn-submit" onclick="doSubmit()" style="display:none">📤 送出評估表</button>
+  </div>
+
+</div><!-- end app -->
+
+<!-- Records Modal -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📋 客戶評估記錄</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="conf-box">
+        <h4>☁️ Google Sheets 雲端連線</h4>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:9px;">設定一次後，每份評估表自動存入 Google 試算表，員工可隨時查閱。</p>
+        <div class="conf-row">
+          <div class="fg"><label>Apps Script Web App URL</label><input type="text" id="gas-url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+          <button class="btn-save" onclick="saveUrl()">儲存</button>
+        </div>
+        <div id="conf-msg" class="conf-msg"></div>
+        <details>
+          <summary>📖 如何設定？點此展開步驟</summary>
+          <div>
+            <b>1.</b> 前往 <a href="https://sheets.google.com" target="_blank" style="color:var(--sage)">sheets.google.com</a> 建立新試算表<br>
+            <b>2.</b> 第一行貼上以下欄位名稱（複製整行）：<br>
+            <code>日期	姓名	性別	生日	電話	緊急聯絡人/電話	與緊急聯絡人關係	知悉管道	推薦人	其他管道	病史症狀	手術部位	其他病史/服藥	目前狀況與整復範圍	管理師評估結果	管理師建議	職業	其他職業	工作習慣	睡眠	運動習慣	運動類型	運動頻率(次/月)	喝酒	抽菸	壓力指數	送出時間</code>
+            <br><b>3.</b> 點選「擴充功能」→「Apps Script」<br>
+            <b>4.</b> 刪除預設內容，貼入以下程式碼並儲存：<br>
+            <code>function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  var headers = sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0];
+  var row = headers.map(function(h){ return data[h] !== undefined ? data[h] : ''; });
+  sheet.appendRow(row);
+  return ContentService.createTextOutput(JSON.stringify({status:'ok',rows:sheet.getLastRow()-1}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  if (data.length < 2) return ContentService.createTextOutput('[]').setMimeType(ContentService.MimeType.JSON);
+  var headers = data[0];
+  var rows = data.slice(1).map(function(r) {
+    var obj = {}; headers.forEach(function(h,i){ obj[h] = r[i]; }); return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify(rows))
+    .setMimeType(ContentService.MimeType.JSON);
+}</code>
+            <b>5.</b> 點「部署」→「新增部署」→ 選「網頁應用程式」<br>
+            執行身分：「我」／存取權：「所有人」→「部署」<br>
+            <b>6.</b> 複製產生的 URL，貼入上方欄位儲存 ✅
+          </div>
+        </details>
+      </div>
+
+      <div id="sync-status" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
+      <div id="rec-list"><div class="no-data">點擊「載入記錄」查看雲端資料</div></div>
+      <button class="btn-load" onclick="loadRecs()">🔄 載入記錄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────
+let currentStep = 0;
+const TOTAL = 4;
+let sigDrawing = false, sigHasData = false;
+
+// ── Init ───────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  initSig();
+  updateSlider(document.getElementById('f-stress'));
+  const url = localStorage.getItem('rt_gas_url');
+  if (url) document.getElementById('gas-url').value = url;
+  updatePendingBadge();
+
+  // Surgery toggle
+  document.getElementById('ci-surgery').addEventListener('click', () => {
+    setTimeout(() => {
+      document.getElementById('surgery-extra').classList.toggle('open',
+        document.getElementById('ci-surgery').classList.contains('chk'));
+    }, 50);
+  });
+});
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    console.log('SW registered');
+    reg.addEventListener('updatefound', () => {
+      const newWorker = reg.installing;
+      newWorker.addEventListener('statechange', () => {
+        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          // New version available — silent update for now
+        }
+      });
+    });
+  });
+
+  // Listen for sync messages
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data.type === 'SYNC_REQUESTED') syncPending();
+  });
+}
+
+// ── Network Status ──────────────────────────────────────
+function updateOnlineStatus() {
+  const online = navigator.onLine;
+  document.getElementById('status-dot').classList.toggle('offline', !online);
+  document.getElementById('offline-notice').classList.toggle('show', !online);
+  if (online) syncPending();
+}
+window.addEventListener('online',  updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// ── Navigation ──────────────────────────────────────────
+function updateNav() {
+  for (let i = 0; i < TOTAL; i++) {
+    const n = document.getElementById('sn' + i);
+    n.className = 'sn' + (i < currentStep ? ' done' : i === currentStep ? ' active' : '');
+    n.querySelector('.sdot').textContent = i < currentStep ? '✓' : (i + 1);
+  }
+  document.getElementById('btn-prev').style.display = currentStep > 0 ? 'block' : 'none';
+  const last = currentStep === TOTAL - 1;
+  document.getElementById('btn-next').style.display   = last ? 'none'  : 'block';
+  document.getElementById('btn-submit').style.display = last ? 'block' : 'none';
+}
+
+function showStep(n) {
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  document.getElementById('form-scroll').scrollTop = 0;
+  updateNav();
+}
+
+function next() { if (validate()) { currentStep++; showStep(currentStep); } }
+function prev() { if (currentStep > 0) { currentStep--; showStep(currentStep); } }
+
+function validate() {
+  if (currentStep === 0) {
+    const missing = !document.getElementById('f-name').value.trim()  ||
+                    !document.getElementById('f-phone').value.trim() ||
+                    !document.getElementById('f-gender').value       ||
+                    !document.getElementById('f-date').value;
+    if (missing) { alert('請填寫必填欄位：日期、姓名、性別、電話'); return false; }
+  }
+  if (currentStep === 1 && !document.getElementById('f-condition').value.trim()) {
+    alert('請說明目前自身狀況'); return false;
+  }
+  if (currentStep === 3) {
+    if (!document.getElementById('f-agree').checked) { alert('請閱讀並勾選同意服務規範'); return false; }
+    if (!sigHasData) { alert('請完成簽名'); return false; }
+  }
+  return true;
+}
+
+// ── Checkboxes / Radios ─────────────────────────────────
+function tc(label) {
+  setTimeout(() => label.classList.toggle('chk', label.querySelector('input').checked), 10);
+}
+function sr(label, name) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.closest('.ri').classList.remove('sel'));
+  setTimeout(() => { if (label.querySelector('input').checked) label.classList.add('sel'); }, 10);
+}
+function toggleEx(label) {
+  setTimeout(() => {
+    document.getElementById('ex-extra').classList.toggle('open',
+      label.querySelector('input').value === '有' && label.classList.contains('sel'));
+  }, 50);
+}
+function chkVal(name) { return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(c=>c.value).join('、'); }
+function rdVal(name)  { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ''; }
+
+// ── Slider ──────────────────────────────────────────────
+function updateSlider(input) {
+  const pct = ((input.value - 1) / 9) * 100;
+  input.style.background = `linear-gradient(to right, var(--sage) ${pct}%, var(--border) ${pct}%)`;
+}
+
+// ── Signature ───────────────────────────────────────────
+function initSig() {
+  const canvas = document.getElementById('sig-canvas');
+  canvas.width = canvas.parentElement.clientWidth || 600;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#1e3329'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  let lx, ly;
+  const pos = e => {
+    const r = canvas.getBoundingClientRect();
+    const s = e.touches ? e.touches[0] : e;
+    return { x: s.clientX - r.left, y: s.clientY - r.top };
+  };
+  const start = e => {
+    e.preventDefault(); sigDrawing = true;
+    document.getElementById('sig-hint').style.display = 'none';
+    const p = pos(e); lx = p.x; ly = p.y;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, Math.PI*2); ctx.fill();
+    sigHasData = true;
+  };
+  const move = e => {
+    if (!sigDrawing) return; e.preventDefault();
+    const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lx = p.x; ly = p.y;
+  };
+  const end = () => { sigDrawing = false; };
+  canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move);
+  canvas.addEventListener('mouseup', end);     canvas.addEventListener('mouseleave', end);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', move,  { passive: false });
+  canvas.addEventListener('touchend', end);
+}
+function clearSig() {
+  const c = document.getElementById('sig-canvas');
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  document.getElementById('sig-hint').style.display = 'block';
+  sigHasData = false;
+}
+
+// ── Collect Form Data ───────────────────────────────────
+function collectData() {
+  return {
+    '日期':             document.getElementById('f-date').value,
+    '姓名':             document.getElementById('f-name').value,
+    '性別':             document.getElementById('f-gender').value,
+    '生日':             document.getElementById('f-birthday').value,
+    '電話':             document.getElementById('f-phone').value,
+    '緊急聯絡人/電話':  document.getElementById('f-emergency').value,
+    '與緊急聯絡人關係': document.getElementById('f-relation').value,
+    '知悉管道':         chkVal('channel'),
+    '推薦人':           document.getElementById('f-referral').value,
+    '其他管道':         document.getElementById('f-channel-other').value,
+    '病史症狀':         chkVal('medical'),
+    '手術部位':         document.getElementById('f-surgery').value,
+    '其他病史/服藥':    document.getElementById('f-meds').value,
+    '目前狀況與整復範圍': document.getElementById('f-condition').value,
+    '管理師評估結果':   document.getElementById('f-eval-result').value,
+    '管理師建議':       document.getElementById('f-eval-advice').value,
+    '職業':             chkVal('job'),
+    '其他職業':         document.getElementById('f-job-other').value,
+    '工作習慣':         rdVal('habit'),
+    '睡眠':             rdVal('sleep'),
+    '運動習慣':         rdVal('exercise'),
+    '運動類型':         document.getElementById('f-ex-type').value,
+    '運動頻率(次/月)':  document.getElementById('f-ex-freq').value,
+    '喝酒':             rdVal('alcohol'),
+    '抽菸':             rdVal('smoke'),
+    '壓力指數':         document.getElementById('f-stress').value,
+    '送出時間':         new Date().toLocaleString('zh-TW'),
+  };
+}
+
+// ── Submit ──────────────────────────────────────────────
+async function doSubmit() {
+  if (!validate()) return;
+
+  const btn = document.getElementById('btn-submit');
+  btn.textContent = '⏳ 送出中…'; btn.disabled = true;
+
+  const data = collectData();
+
+  // Save to local queue first (guaranteed)
+  const queue = JSON.parse(localStorage.getItem('rt_queue') || '[]');
+  const entry = { ...data, _id: Date.now(), _synced: false };
+  queue.unshift(entry);
+  localStorage.setItem('rt_queue', JSON.stringify(queue));
+
+  // Try to sync immediately
+  await syncPending();
+
+  // Show success
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('success').style.display = 'flex';
+  document.getElementById('nav-footer').style.display = 'none';
+  document.querySelector('.progress-bar').style.display = 'none';
+  updatePendingBadge();
+}
+
+// ── Sync Pending Records ────────────────────────────────
+async function syncPending() {
+  if (!navigator.onLine) return;
+  const url = localStorage.getItem('rt_gas_url');
+  if (!url) return;
+
+  const queue = JSON.parse(localStorage.getItem('rt_queue') || '[]');
+  const pending = queue.filter(r => !r._synced);
+  if (!pending.length) return;
+
+  let synced = 0;
+  for (const record of pending) {
+    try {
+      const payload = { ...record };
+      delete payload._id; delete payload._synced;
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      record._synced = true;
+      synced++;
+    } catch (e) {
+      // Will retry next time
+    }
+  }
+
+  if (synced > 0) {
+    localStorage.setItem('rt_queue', JSON.stringify(queue));
+    updatePendingBadge();
+  }
+}
+
+function updatePendingBadge() {
+  const queue = JSON.parse(localStorage.getItem('rt_queue') || '[]');
+  const n = queue.filter(r => !r._synced).length;
+  const badge = document.getElementById('pending-badge');
+  badge.textContent = n;
+  badge.classList.toggle('show', n > 0);
+}
+
+// ── Reset ───────────────────────────────────────────────
+function resetAll() {
+  currentStep = 0;
+  document.querySelectorAll('input[type="text"], input[type="tel"], textarea').forEach(el => el.value = '');
+  document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(el => { el.checked = false; });
+  document.querySelectorAll('.ci, .ri').forEach(el => { el.classList.remove('chk', 'sel'); });
+  document.querySelectorAll('.extra').forEach(el => el.classList.remove('open'));
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('f-gender').value = '';
+  document.getElementById('f-stress').value = 5;
+  document.getElementById('stress-val').textContent = 5;
+  updateSlider(document.getElementById('f-stress'));
+  clearSig();
+
+  document.getElementById('success').style.display = 'none';
+  document.getElementById('nav-footer').style.display = 'flex';
+  document.querySelector('.progress-bar').style.display = 'block';
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('btn-submit').textContent = '📤 送出評估表';
+  showStep(0);
+}
+
+// ── Modal ────────────────────────────────────────────────
+function openModal()  { syncPending(); document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function saveUrl() {
+  const url = document.getElementById('gas-url').value.trim();
+  if (!url) { showMsg('請輸入 URL', 'err'); return; }
+  localStorage.setItem('rt_gas_url', url);
+  showMsg('✓ 已儲存，連線設定完成！', 'ok');
+  syncPending();
+}
+function showMsg(t, cls) {
+  const el = document.getElementById('conf-msg');
+  el.textContent = t; el.className = 'conf-msg ' + cls;
+}
+
+// ── Load Records ─────────────────────────────────────────
+async function loadRecs() {
+  const el = document.getElementById('rec-list');
+  const st = document.getElementById('sync-status');
+  el.innerHTML = '<div class="no-data">⏳ 載入中…</div>';
+  st.textContent = '';
+
+  const url = localStorage.getItem('rt_gas_url');
+
+  if (url && navigator.onLine) {
+    try {
+      const res = await fetch(url + '?t=' + Date.now());
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        st.textContent = `☁️ 雲端共 ${data.length} 筆記錄`;
+        renderRecs(data); return;
+      }
+    } catch(e) {
+      st.textContent = '⚠️ 無法連線雲端，顯示本機記錄';
+    }
+  }
+
+  const queue = JSON.parse(localStorage.getItem('rt_queue') || '[]');
+  if (!queue.length) { el.innerHTML = '<div class="no-data">尚無記錄</div>'; return; }
+  const pending = queue.filter(r => !r._synced).length;
+  st.textContent = `本機 ${queue.length} 筆${pending > 0 ? `（${pending} 筆待同步）` : ''}`;
+  renderRecs(queue);
+}
+
+function renderRecs(recs) {
+  const el = document.getElementById('rec-list');
+  el.innerHTML = '';
+  const list = document.createElement('div'); list.className = 'rec-list';
+  window._recs = recs;
+  recs.forEach((r, i) => {
+    const c = document.createElement('div'); c.className = 'rec-card';
+    const pending = r._synced === false ? '<span class="rec-pending">⏳ 待同步</span>' : '';
+    c.innerHTML = `
+      <div>
+        <div class="rec-name">${r['姓名'] || '—'} ${pending}</div>
+        <div class="rec-meta">${r['日期'] || ''} ／ ${r['電話'] || ''} ／ ${r['性別'] || ''}</div>
+      </div>
+      <button class="btn-view" onclick="viewRec(${i})">查看</button>`;
+    list.appendChild(c);
+  });
+  el.appendChild(list);
+}
+
+function viewRec(i) {
+  const r = window._recs[i];
+  const rows = Object.entries(r)
+    .filter(([k]) => !k.startsWith('_'))
+    .map(([k,v]) => v ? `<tr><td style="padding:6px 10px;font-size:12px;color:#666;white-space:nowrap;vertical-align:top;border-bottom:1px solid #eee;">${k}</td><td style="padding:6px 10px;font-size:13px;border-bottom:1px solid #eee;">${v}</td></tr>` : '')
+    .join('');
+  const w = window.open('', '_blank', 'width=600,height=700');
+  if (w) w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:20px;background:#f5f9f7;}h2{font-size:18px;margin-bottom:16px;color:#2c4a3e;}table{border-collapse:collapse;width:100%;background:white;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.1);}</style></head><body><h2>客戶評估 — ${r['姓名']||''}</h2><table>${rows}</table></body></html>`);
+}
+</script>
+</body>
+</html>
